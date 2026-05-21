@@ -29,10 +29,15 @@
 }
 
 @layer base {
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-bold;
   }
-  
+
   h1 {
     @apply text-4xl;
   }
@@ -57,10 +62,23 @@
     @apply text-base;
   }
 
-  p{
+  p {
     @apply text-default-text text-sm;
   }
 
+  form {
+    @apply rounded-xl p-4;
+  }
+
+  label {
+    @apply mt-4;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply m-1 rounded bg-card p-1;
+  }
 }
 
 @layer components {
