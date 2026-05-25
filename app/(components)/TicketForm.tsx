@@ -3,17 +3,40 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const startingTicketData = {
-  title: "",
-  description: "",
-  priority: 1,
-  progress: 0,
-  status: "Not Started",
-  category: "Hardware  Problem",
-};
+interface TicketFormProps {
+  ticket: {
+    _id: string;
+    title: string;
+    description: string;
+    priority: number;
+    progress: number;
+    status: string;
+    category: string;
+  };
+}
 
-const TicketForm = () => {
+const TicketForm = ({ ticket }: TicketFormProps) => {
   const router = useRouter();
+
+  const startingTicketData = {
+    title: "",
+    description: "",
+    priority: 1,
+    progress: 0,
+    status: "Not Started",
+    category: "Hardware Problem",
+  };
+  const EDIT_MODE = ticket._id === "new" ? false : true;
+
+  if (EDIT_MODE) {
+    startingTicketData["title"] = ticket.title;
+    startingTicketData["description"] = ticket.description;
+    startingTicketData["priority"] = ticket.priority;
+    startingTicketData["progress"] = ticket.progress;
+    startingTicketData["status"] = ticket.status;
+    startingTicketData["category"] = ticket.category;
+  }
+
   const [formData, setFormData] = useState(startingTicketData);
 
   const handleChange = (
@@ -30,16 +53,30 @@ const TicketForm = () => {
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const res = await fetch("/api/Tickets", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    if (EDIT_MODE) {
+      const res = await fetch(`/api/Tickets/${ticket._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-    if (!res.ok) {
-      throw new Error("Failed to create ticket");
+      if (!res.ok) {
+        throw new Error("Failed to update ticket");
+      }
+    } else {
+      const res = await fetch("/api/Tickets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to create ticket");
+      }
     }
 
     router.refresh();
@@ -53,7 +90,7 @@ const TicketForm = () => {
         method="post"
         onSubmit={handleSubmit}
       >
-        <h3>Create Your Ticket</h3>
+        <h3>{EDIT_MODE ? "Update Your Ticket" : "Create Your Ticket"}</h3>
         <label>Title</label>
         <input
           id="title"
@@ -134,17 +171,22 @@ const TicketForm = () => {
           />
           <label htmlFor="priority-5">Critical</label>
         </div>
-        <label>Progress</label>
-        <input
-          id="progress"
-          name="progress"
-          type="range"
-          min="0"
-          max="100"
-          value={formData.progress}
-          onChange={handleChange}
-          required={true}
-        />
+        {EDIT_MODE ? (
+          <>
+            <label>Progress</label>
+            <input
+              id="progress"
+              name="progress"
+              type="range"
+              min="0"
+              max="100"
+              value={formData.progress}
+              onChange={handleChange}
+              required={true}
+            />
+          </>
+        ) : null}
+
         <label>Status </label>
         <select
           id="status"
@@ -157,7 +199,11 @@ const TicketForm = () => {
           <option value="in progress">In Progress</option>
           <option value="done">Done</option>
         </select>
-        <input type="submit" className="btn" value="Create Ticket" />
+        <input
+          type="submit"
+          className="btn"
+          value={EDIT_MODE ? "Update Ticket" : "Create Ticket"}
+        />
       </form>
     </div>
   );

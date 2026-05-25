@@ -12,7 +12,6 @@ async function PriorityDisplay({ priority }: PriorityDisplayProps) {
       <FontAwesomeIcon icon={faFire} className={`pr-1 ${priority > 2 ? "text-red-500" : "text-slate-400"}`} />
       <FontAwesomeIcon icon={faFire} className={`pr-1 ${priority > 3 ? "text-red-500" : "text-slate-400"}`} />
       <FontAwesomeIcon icon={faFire} className={`pr-1 ${priority > 4 ? "text-red-500" : "text-slate-400"}`} />
-      <FontAwesomeIcon icon={faFire} className={`pr-1 ${priority > 5 ? "text-red-500" : "text-slate-400"}`} />
     </div>
   );
 }
