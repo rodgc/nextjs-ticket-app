@@ -30,7 +30,7 @@ const DashboardPage: React.FC = async () => {
   const { tickets } = await getTickets();
 
   const uniqueCategories: string[] = [
-    ...new Set(tickets.map((ticket: Ticket) => ticket.category)),
+    ...new Set(tickets?.map((ticket: Ticket) => ticket.category)),
   ];
   return (
     <div className="p-5">
